@@ -1,34 +1,31 @@
 package org.api.commercely.users.controllers;
 
-import lombok.extern.slf4j.Slf4j;
-import org.api.commercely.users.dto.CreateUserDto;
-import org.api.commercely.users.dto.LoginUserDto;
-import org.api.commercely.users.dto.UserResponseDto;
+import jakarta.validation.Valid;
+import org.api.commercely.users.dto.*;
 import org.api.commercely.users.entities.User;
-import org.api.commercely.users.services.UsersService;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.api.commercely.users.services.UserService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@Slf4j
-@RestController()
+@RestController
 @RequestMapping("/api/v1/users")
 public class UsersController {
-    private final UsersService usersService;
 
-    @Autowired
-    public UsersController(UsersService usersService) {
-        this.usersService = usersService;
+    private final UserService userService;
+
+    public UsersController(UserService userService) {
+        this.userService = userService;
     }
 
     @PostMapping("/register")
-    public UserResponseDto register(@RequestBody CreateUserDto createUserDto) {
-        User user = usersService.registerUser(createUserDto.toUser());
-        log.info("User {} registered successfully", user.getName());
-        return  UserResponseDto.fromUser(user);
+    public ResponseEntity<UserResponseDto> register(@Valid @RequestBody CreateUserDto createUserDto) {
+        User user = userService.registerUser(createUserDto.toUser(createUserDto.getPassword()));
+        return ResponseEntity.ok(UserResponseDto.fromUser(user));
     }
 
     @PostMapping("/login")
-    public UserResponseDto login(@RequestBody LoginUserDto loginUserDto) {
-        return  UserResponseDto.fromUser(usersService.loginUser(loginUserDto.getEmail(), loginUserDto.getPassword()));
+    public ResponseEntity<UserResponseDto> login(@Valid @RequestBody LoginUserDto loginUserDto) {
+        User user = userService.loginUser(loginUserDto.getEmail(), loginUserDto.getPassword());
+        return ResponseEntity.ok(UserResponseDto.fromUser(user));
     }
 }

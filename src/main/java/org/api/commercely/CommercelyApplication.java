@@ -9,5 +9,4 @@ public class CommercelyApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(CommercelyApplication.class, args);
 	}
-
 }

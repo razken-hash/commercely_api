@@ -2,7 +2,6 @@ package org.api.commercely.users.entities;
 
 import jakarta.persistence.*;
 import lombok.*;
-import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -10,17 +9,21 @@ import java.util.UUID;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class User {
 
     @Id
     @GeneratedValue
-    private UUID id; // Use UUID instead of Long
+    private UUID id;
 
+    @Column(nullable = false)
     private String name;
 
     private Integer age;
 
+    @Column(unique = true, nullable = false)
     private String email;
 
+    @Column(nullable = false)
     private String password;
 }

@@ -1,23 +1,36 @@
 package org.api.commercely.users.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
 import org.api.commercely.users.entities.User;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class CreateUserDto {
+
+    @NotBlank(message = "Name is mandatory")
     private String name;
 
+    @NotNull(message = "Age is mandatory")
     private Integer age;
 
+    @Email(message = "Email should be valid")
+    @NotBlank(message = "Email is mandatory")
     private String email;
 
+    @NotBlank(message = "Password is mandatory")
     private String password;
 
-   public User toUser() {
-        return new User(null, this.name, this.age, this.email, this.password);
+    public User toUser(String hashedPassword) {
+        return User.builder()
+                .name(this.name)
+                .age(this.age)
+                .email(this.email)
+                .password(hashedPassword)
+                .build();
     }
 }
