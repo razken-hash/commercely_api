@@ -25,6 +25,7 @@ public class UsersController {
 
     @PostMapping("/login")
     public ResponseEntity<UserResponseDto> login(@Valid @RequestBody LoginUserDto loginUserDto) {
+        System.out.println("Login User: " + loginUserDto);
         User user = userService.loginUser(loginUserDto.getEmail(), loginUserDto.getPassword());
         return ResponseEntity.ok(UserResponseDto.fromUser(user));
     }
