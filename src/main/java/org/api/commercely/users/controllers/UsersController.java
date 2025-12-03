@@ -19,6 +19,7 @@ public class UsersController {
 
     @PostMapping("/register")
     public ResponseEntity<UserResponseDto> register(@Valid @RequestBody CreateUserDto createUserDto) {
+        System.out.println("Login User: " + createUserDto);
         User user = userService.registerUser(createUserDto.toUser(createUserDto.getPassword()));
         return ResponseEntity.ok(UserResponseDto.fromUser(user));
     }
