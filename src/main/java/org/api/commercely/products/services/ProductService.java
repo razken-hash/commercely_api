@@ -1,12 +1,15 @@
 package org.api.commercely.products.services;
 
 import lombok.RequiredArgsConstructor;
-import org.api.commercely.products.dtos.*;
+import org.api.commercely.products.dtos.UpdateProductDto;
 import org.api.commercely.products.entities.Product;
 import org.api.commercely.products.repositories.ProductRepository;
+import org.api.commercely.users.entities.User;
+import org.api.commercely.users.services.UserService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -14,32 +17,41 @@ import java.util.UUID;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final UserService userService;
 
-    public Product create(Product product) {
+    // CREATE product for a specific user
+    public Product create(UUID userId, Product product) {
+        Optional<User> user = userService.getUserById(userId);
 
-        if (productRepository.existsByName(product.getName())) {
-            throw new RuntimeException("Product name already exists");
+        if (user.isEmpty()) {
+            throw new RuntimeException("User Not Found");
         }
+
+        if (productRepository.existsByNameAndUser_Id(product.getName(), userId)) {
+            throw new RuntimeException("Product Already Exist For User");
+        }
+
+        product.setUser(user.get());
 
         return productRepository.save(product);
     }
 
-    public Product getById(UUID id) {
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
 
-        return product;
+    // GET product by ID for a user
+    public Product getById(UUID productId) {
+        return productRepository.findById(productId)
+                .orElseThrow(() -> new RuntimeException("Product Not Found"));
     }
 
-    public List<Product> getAll() {
-        List<Product> products = productRepository.findAll();
-
-        return products;
+    // GET all products for a user
+    public List<Product> getAllByUserId(UUID userId) {
+        return productRepository.findAllByUser_Id(userId);
     }
 
-    public Product update(UUID id, UpdateProductDto updateProductDto) {
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+    // UPDATE product for a user
+    public Product update(UUID userId, UUID productId, UpdateProductDto updateProductDto) {
+        Product product = productRepository.findByIdAndUser_Id(productId, userId)
+                .orElseThrow(() -> new RuntimeException("Product Not Found For User"));
 
         if (updateProductDto.getName() != null) product.setName(updateProductDto.getName());
         if (updateProductDto.getDescription() != null) product.setDescription(updateProductDto.getDescription());
@@ -49,11 +61,11 @@ public class ProductService {
         return productRepository.save(product);
     }
 
-    public void delete(UUID id) {
-        if (!productRepository.existsById(id)) {
-            throw new RuntimeException("Product not found");
-        }
+    // DELETE product for a user
+    public void delete(UUID userId, UUID productId) {
+        Product product = productRepository.findByIdAndUser_Id(productId, userId)
+                .orElseThrow(() -> new RuntimeException("Product Not Found For User"));
 
-        productRepository.deleteById(id);
+        productRepository.delete(product);
     }
 }

@@ -18,7 +18,10 @@ public class ProductResponseDto {
     private String name;
     private String description;
     private Double price;
+
     private String imageUrl;
+
+    private UUID userId;
 
     public static ProductResponseDto fromProduct(Product product) {
         return ProductResponseDto.builder()
@@ -27,6 +30,7 @@ public class ProductResponseDto {
                 .description(product.getDescription())
                 .price(product.getPrice())
                 .imageUrl(product.getImageUrl())
+                .userId(product.getUser().getId())
                 .build();
     }
 }

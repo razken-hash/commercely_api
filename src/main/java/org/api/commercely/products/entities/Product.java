@@ -3,6 +3,7 @@ package org.api.commercely.products.entities;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
+import org.api.commercely.users.entities.User;
 
 import java.util.UUID;
 
@@ -36,4 +37,8 @@ public class Product {
     @Size(max = 255)
     @Column(name = "image_url")
     private String imageUrl;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 }
